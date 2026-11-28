@@ -1,326 +1,314 @@
-<!-- templates/index.html -->
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic Optimizer - Pune City Network</title>
 
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+    <!-- GOOGLE FONTS: ROBOTO & MATERIAL SYMBOLS OUTLINED -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
-    <title>
-        Smart Traffic Optimizer
-    </title>
+    <!-- LEAFLET CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <!-- LEAFLET -->
-    <link rel="stylesheet"
-        href="https://unpkg.com/leaflet/dist/leaflet.css" />
-
-    <!-- CUSTOM CSS -->
-    <link rel="stylesheet"
-        href="/static/style.css" />
-
+    <!-- CUSTOM GOOGLE MAPS LIGHT THEME CSS -->
+    <link rel="stylesheet" href="/static/style.css" />
 </head>
 
 <body>
 
-    <!-- ================= LEFT PANEL ================= -->
-
-    <div id="sidebar">
-
-        <h2>
-            🚦 Smart Traffic Optimizer
-        </h2>
-
-        <p class="subtitle">
-            Hadapsar, Pune
-        </p>
-
-        <!-- SOURCE -->
-        <div class="control-group">
-
-            <label>
-                Source
-            </label>
-
-            <select id="source">
-
-                <option value="Magarpatta_Junction">
-                    Magarpatta
-                </option>
-
-                <option value="Gadital_Chowk">
-                    Gadital
-                </option>
-
-                <option value="FatimaNagar_Junction">
-                    Fatima Nagar
-                </option>
-
-                <option value="Hadapsar_Main">
-                    Hadapsar
-                </option>
-
-                <option value="Amanora_Entry">
-                    Amanora
-                </option>
-
-            </select>
-
-        </div>
-
-        <!-- DESTINATION -->
-        <div class="control-group">
-
-            <label>
-                Destination
-            </label>
-
-            <select id="dest">
-
-                <option value="Gadital_Chowk">
-                    Gadital
-                </option>
-
-                <option value="FatimaNagar_Junction">
-                    Fatima Nagar
-                </option>
-
-                <option value="Hadapsar_Main">
-                    Hadapsar
-                </option>
-
-                <option value="Magarpatta_Junction">
-                    Magarpatta
-                </option>
-
-                <option value="Amanora_Entry">
-                    Amanora
-                </option>
-
-            </select>
-
-        </div>
-
-        <!-- BUTTONS -->
-        <div class="button-group">
-
-            <button id="loadBtn"
-                onclick="loadRoute()">
-
-                Load Route
-            </button>
-
-            <button id="simulateBtn"
-                onclick="startSimulation()"
-                disabled>
-
-                Start Simulation
-            </button>
-
-        </div>
-
-        <!-- ROUTE INFO -->
-        <div id="routeInfo"
-            class="info-box"
-            style="display:none;">
-
-            <h3>
-                📍 Route Path
-            </h3>
-
-            <p id="routePath"></p>
-
-        </div>
-
-        <!-- LEGEND -->
-        <div class="info-box">
-
-            <h3>
-                🚥 Traffic Legend
-            </h3>
-
-            <div class="legend-item">
-
-                <span class="legend-dot green"></span>
-
-                Smooth Traffic
-
-            </div>
-
-            <div class="legend-item">
-
-                <span class="legend-dot yellow"></span>
-
-                Moderate Traffic
-
-            </div>
-
-            <div class="legend-item">
-
-                <span class="legend-dot red"></span>
-
-                Heavy Congestion
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- ================= MAP ================= -->
-
+    <!-- ================= FULL-SCREEN MAP CANVAS ================= -->
     <div id="map"></div>
 
-    <!-- ================= RIGHT PANEL ================= -->
-
-    <div id="stats">
-
-        <h2>
-            📊 Traffic Analytics
-        </h2>
-
-        <!-- MODE -->
-        <div class="mode-switch">
-
-            <button id="dynamicBtn"
-                class="active-mode"
-                onclick="setMode('dynamic')">
-
-                Dynamic
-
-            </button>
-
-            <button id="fixedBtn"
-                onclick="setMode('fixed')">
-
-                Fixed
-
-            </button>
-
-        </div>
-
-        <!-- METRICS -->
-        <div class="stat-box">
-
-            <span>
-                ETA
-            </span>
-
-            <b id="eta">-</b>
-
-        </div>
-
-        <div class="stat-box">
-
-            <span>
-                Time Saved
-            </span>
-
-            <b id="saved">-</b>
-
-        </div>
-
-        <div class="stat-box">
-
-            <span>
-                Efficiency
-            </span>
-
-            <b id="efficiency">-</b>
-
-        </div>
-
-        <div class="stat-box">
-
-            <span>
-                Signals
-            </span>
-
-            <b id="signalsCount">-</b>
-
-        </div>
-
-        <div class="stat-box">
-
-            <span>
-                Congestion
-            </span>
-
-            <b id="congestionIndex">-</b>
-
-        </div>
-
-        <div class="stat-box">
-
-            <span>
-                Weather
-            </span>
-
-            <b id="weatherIndex">-</b>
-
-        </div>
-
-        <!-- LIVE FEED -->
-        <h3 class="section-title">
-
-            📡 Live Traffic Feed
-
-        </h3>
-
-        <div id="trafficFeed">
-
-            <div class="feed-item low">
-
-                Waiting for route...
-
+    <!-- ================= TOP-LEFT FLOATING DIRECTIONS CARD ================= -->
+    <aside id="sidebar" class="gm-card gm-directions-card">
+        <div class="directions-header">
+            <div class="brand-row">
+                <div class="brand-title-wrap">
+                    <span class="material-symbols-outlined brand-icon">traffic</span>
+                    <div>
+                        <h2>Smart Traffic Optimizer</h2>
+                        <p class="subtitle">Pune City Network</p>
+                    </div>
+                </div>
+                <button id="collapseDirectionsBtn" class="gm-icon-btn" onclick="toggleDirectionsCard()" title="Collapse / Expand Directions" aria-label="Collapse Directions">
+                    <span class="material-symbols-outlined">expand_less</span>
+                </button>
             </div>
 
+            <!-- MODE SWITCHER PILLS (Dynamic A* vs Fixed Baseline) -->
+            <div class="mode-switch">
+                <button id="dynamicBtn" class="gm-mode-pill active-mode" onclick="setMode('dynamic')">
+                    <span class="material-symbols-outlined">alt_route</span>
+                    <span>Dynamic A*</span>
+                </button>
+                <button id="fixedBtn" class="gm-mode-pill" onclick="setMode('fixed')">
+                    <span class="material-symbols-outlined">timer</span>
+                    <span>Fixed Baseline</span>
+                </button>
+            </div>
         </div>
 
-        <!-- GREEDY -->
-        <h3 class="section-title">
-
-            🧠 Greedy Decisions
-
-        </h3>
-
-        <div id="greedyFeed">
-
-            <div class="feed-item medium">
-
-                Waiting for optimization...
-
+        <div id="directionsBody" class="directions-body">
+            <!-- PUNE CORRIDOR PRESET SELECT -->
+            <div class="preset-bar">
+                <span class="material-symbols-outlined preset-icon">explore</span>
+                <select id="corridorPreset" onchange="applyCorridorPreset()" aria-label="Quick Corridor Preset">
+                    <option value="">Select Pune Corridor Preset...</option>
+                    <option value="swargate_viman" selected>Swargate ➔ Viman Nagar</option>
+                    <option value="kothrud_hadapsar">Kothrud ➔ Hadapsar</option>
+                    <option value="hinjawadi_shivaji">Hinjawadi ➔ Shivajinagar</option>
+                    <option value="magarpatta_swargate">Magarpatta ➔ Swargate</option>
+                    <option value="katraj_viman">Katraj ➔ Viman Nagar</option>
+                    <option value="shivaji_hadapsar">Shivajinagar ➔ Hadapsar</option>
+                    <option value="hadapsar_magarpatta">Hadapsar ➔ Magarpatta</option>
+                </select>
             </div>
 
+            <!-- GOOGLE MAPS ORIGIN -> DESTINATION INPUT STACK -->
+            <div class="gm-route-inputs-wrapper">
+                <div class="gm-route-track" aria-hidden="true">
+                    <span class="track-origin-dot"></span>
+                    <span class="track-dots"></span>
+                    <span class="material-symbols-outlined track-dest-pin">location_on</span>
+                </div>
+
+                <div class="gm-inputs-stack">
+                    <!-- SOURCE (ORIGIN) -->
+                    <div class="gm-input-group">
+                        <div class="gm-select-row">
+                            <select id="sourceHub" onchange="onHubSelectChange('source')" aria-label="Source Hub">
+                                <option value="swargate" selected>Swargate</option>
+                                <option value="viman">Viman Nagar</option>
+                                <option value="shivaji">Shivajinagar</option>
+                                <option value="kothrud">Kothrud</option>
+                                <option value="hinjawadi">Hinjawadi</option>
+                                <option value="hadapsar">Hadapsar</option>
+                                <option value="magarpatta">Magarpatta</option>
+                                <option value="katraj">Katraj</option>
+                                <option value="custom">Custom / Map Click</option>
+                            </select>
+                            <span class="hub-tag" id="srcPinState">Placed</span>
+                        </div>
+                        <div class="coord-row">
+                            <input type="number" id="srcLat" step="0.0001" value="18.5018" placeholder="Lat" onchange="onManualCoordChange()" aria-label="Source Latitude">
+                            <input type="number" id="srcLng" step="0.0001" value="73.8584" placeholder="Lng" onchange="onManualCoordChange()" aria-label="Source Longitude">
+                        </div>
+                    </div>
+
+                    <!-- DESTINATION -->
+                    <div class="gm-input-group">
+                        <div class="gm-select-row">
+                            <select id="destHub" onchange="onHubSelectChange('dest')" aria-label="Destination Hub">
+                                <option value="swargate">Swargate</option>
+                                <option value="viman" selected>Viman Nagar</option>
+                                <option value="shivaji">Shivajinagar</option>
+                                <option value="kothrud">Kothrud</option>
+                                <option value="hinjawadi">Hinjawadi</option>
+                                <option value="hadapsar">Hadapsar</option>
+                                <option value="magarpatta">Magarpatta</option>
+                                <option value="katraj">Katraj</option>
+                                <option value="custom">Custom / Map Click</option>
+                            </select>
+                            <span class="hub-tag" id="dstPinState">Placed</span>
+                        </div>
+                        <div class="coord-row">
+                            <input type="number" id="dstLat" step="0.0001" value="18.5679" placeholder="Lat" onchange="onManualCoordChange()" aria-label="Destination Latitude">
+                            <input type="number" id="dstLng" step="0.0001" value="73.9143" placeholder="Lng" onchange="onManualCoordChange()" aria-label="Destination Longitude">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CIRCULAR SWAP & CLEAR BUTTONS -->
+                <div class="gm-side-actions">
+                    <button id="swapBtn" class="gm-circle-btn" onclick="swapEndpoints()" title="Swap Origin & Destination" aria-label="Swap Origin and Destination">
+                        <span class="material-symbols-outlined">swap_vert</span>
+                    </button>
+                    <button id="resetPinsBtn" class="gm-circle-btn" onclick="resetPins()" title="Reset Pins to Default" aria-label="Reset Pins">
+                        <span class="material-symbols-outlined">restart_alt</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="map-click-tip">
+                <span class="material-symbols-outlined tip-icon">touch_app</span>
+                <span>Click map to place <b>Origin</b> / <b>Destination</b>, or drag pins.</span>
+            </div>
+
+            <!-- PRIMARY & TONAL PILL CTAs -->
+            <div class="button-group">
+                <button id="loadBtn" class="gm-btn-primary" onclick="loadRoute()">
+                    <span class="material-symbols-outlined">directions</span>
+                    Load Route
+                </button>
+                <button id="simulateBtn" class="gm-btn-tonal" onclick="startSimulation()" disabled>
+                    <span class="material-symbols-outlined">play_arrow</span>
+                    Start Simulation
+                </button>
+            </div>
+
+            <!-- ROUTE SUMMARY STRIP -->
+            <div id="routeInfo" class="route-summary-card" style="display:none;">
+                <div class="route-summary-title">
+                    <span class="material-symbols-outlined">route</span>
+                    <p id="routePath"></p>
+                </div>
+                <div id="routeDetails" class="small-text"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= TOP-RIGHT FLOATING WEATHER & TELEMETRY PILL ================= -->
+    <div id="topRightPill" class="gm-top-pill">
+        <div class="weather-pill-info">
+            <span id="weatherPillIcon" class="material-symbols-outlined weather-icon">partly_cloudy_day</span>
+            <span id="pillWeatherText" class="pill-temp">Pune Weather</span>
+            <span id="pillZoneBadge" class="pill-badge">Zone -- • Ready</span>
+        </div>
+        <div class="pill-divider"></div>
+        <button id="toggleDrawerBtn" class="gm-pill-toggle-btn" onclick="toggleAnalyticsDrawer()" title="Toggle Analytics Drawer">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>Analytics</span>
+            <span id="drawerChevron" class="material-symbols-outlined">chevron_right</span>
+        </button>
+    </div>
+
+    <!-- ================= RIGHT FLOATING ANALYTICS DRAWER ================= -->
+    <aside id="stats" class="gm-card gm-analytics-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <span class="material-symbols-outlined drawer-icon">monitoring</span>
+                <h2>Traffic Analytics</h2>
+            </div>
+            <span id="polledBadge" class="telemetry-badge">Ready</span>
         </div>
 
-        <!-- STATUS -->
-        <h3 class="section-title">
-
-            🟢 Status
-
-        </h3>
-
-        <div id="statusBox"
-            class="status-box">
-
-            Ready
-
+        <!-- PROMINENT ETA & TIME SAVED HERO STRIP -->
+        <div class="eta-hero-strip">
+            <div class="eta-hero-main">
+                <div class="eta-value-row">
+                    <b id="eta">-</b>
+                    <span id="efficiencyBadge" class="card-badge">Baseline</span>
+                </div>
+                <small id="etaSub" class="card-sub">Dynamic A* Route</small>
+            </div>
+            <div class="eta-hero-saved">
+                <b id="saved" class="saved-highlight">-</b>
+                <small id="savedSub" class="card-sub">vs. 20s Fixed Cycle</small>
+            </div>
         </div>
 
+        <!-- 2x2 METRIC GRID -->
+        <div class="metrics-grid">
+            <div class="metric-tile">
+                <span class="metric-label">Efficiency</span>
+                <b id="efficiency" class="metric-val">-</b>
+                <small class="card-sub">Delay Reduction</small>
+            </div>
+
+            <div class="metric-tile">
+                <span class="metric-label">Active Signals</span>
+                <b id="signalsCount" class="metric-val">-</b>
+                <small id="signalsSub" class="card-sub">Adaptive Signals</small>
+            </div>
+
+            <div class="metric-tile">
+                <span class="metric-label">Avg Congestion</span>
+                <b id="congestionIndex" class="metric-val">-</b>
+                <small id="congestionSub" class="card-sub">Corridor Load</small>
+            </div>
+
+            <div class="metric-tile">
+                <span class="metric-label">Weather Impact</span>
+                <b id="weatherIndex" class="metric-val">-</b>
+                <small id="weatherZonalBadge" class="weather-zonal-tag">Zone -- • --</small>
+            </div>
+        </div>
+
+        <!-- TWO-TIER TELEMETRY CARD -->
+        <div id="telemetryFeed" class="telemetry-card">
+            <div class="telemetry-header">
+                <span class="telemetry-title">
+                    <span class="material-symbols-outlined">radar</span>
+                    Two-Tier TomTom Polling
+                </span>
+            </div>
+            <p id="telemetryStats" class="telemetry-text">
+                Waiting for route calculation to poll corridor edges...
+            </p>
+            <div id="rerouteAlert" class="reroute-alert" style="display:none;"></div>
+        </div>
+
+        <!-- SCROLLABLE FEEDS -->
+        <div class="drawer-scroll-sections">
+            <!-- LIVE TRAFFIC FEED -->
+            <div class="feed-section">
+                <h3 class="section-title">
+                    <span class="material-symbols-outlined">traffic</span>
+                    Live Traffic Feed
+                </h3>
+                <div id="trafficFeed" class="gm-feed-list">
+                    <div class="feed-item low">Waiting for route...</div>
+                </div>
+            </div>
+
+            <!-- GREEDY DECISIONS -->
+            <div class="feed-section">
+                <h3 class="section-title">
+                    <span class="material-symbols-outlined">psychology</span>
+                    Greedy Signal Decisions
+                </h3>
+                <div id="greedyFeed" class="gm-feed-list">
+                    <div class="feed-item medium">Waiting for optimization...</div>
+                </div>
+            </div>
+
+            <!-- STATUS -->
+            <div class="feed-section">
+                <h3 class="section-title">
+                    <span class="material-symbols-outlined">info</span>
+                    System Status
+                </h3>
+                <div id="statusBox" class="status-box">Ready</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= BOTTOM-LEFT FLOATING TRAFFIC LEGEND PILL ================= -->
+    <div id="trafficLegendPill" class="gm-legend-pill">
+        <span class="legend-heading">Traffic:</span>
+        <div class="legend-item">
+            <span class="legend-dot green"></span>
+            <span>Fast (c ≤ 3)</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot yellow"></span>
+            <span>Moderate (4–7)</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot red"></span>
+            <span>Heavy (c ≥ 8)</span>
+        </div>
+        <span class="legend-sep"></span>
+        <div class="legend-item">
+            <span class="legend-icon node-icon"></span>
+            <span>Snapped Node</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-icon signal-icon"></span>
+            <span>Signal</span>
+        </div>
     </div>
 
     <!-- ================= SCRIPTS ================= -->
-
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         const MAPBOX_TOKEN = "{{ mapbox_token }}";
     </script>
-
     <script src="/static/script.js"></script>
 
 </body>

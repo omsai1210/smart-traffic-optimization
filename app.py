@@ -237,6 +237,54 @@ def route():
             "weather_zone": weather.get("zone_key")
         }
 
+        # ================= SEGMENTS & EDGE CONGESTION =================
+        segments = []
+        edge_congestion = []
+        for i in range(len(path) - 1):
+            u = path[i]
+            v = path[i + 1]
+            c = int(traffic.get((u, v), traffic.get((v, u), 1)))
+            u_coords = [float(G.nodes[u]["y"]), float(G.nodes[u]["x"])]
+            v_coords = [float(G.nodes[v]["y"]), float(G.nodes[v]["x"])]
+            edge_congestion.append({
+                "from_node": int(u),
+                "to_node": int(v),
+                "congestion": c,
+                "from_coords": u_coords,
+                "to_coords": v_coords
+            })
+
+        # Build polyline coordinate segments with congestion score
+        if len(real_route) == len(path):
+            for i in range(len(path) - 1):
+                u = path[i]
+                v = path[i + 1]
+                c = int(traffic.get((u, v), traffic.get((v, u), 1)))
+                segments.append({
+                    "from_node": int(u),
+                    "to_node": int(v),
+                    "coords": [real_route[i], real_route[i + 1]],
+                    "congestion": c
+                })
+        else:
+            num_edges = len(path) - 1
+            if num_edges > 0:
+                pts_per_edge = len(real_route) / num_edges
+                for i in range(num_edges):
+                    u = path[i]
+                    v = path[i + 1]
+                    c = int(traffic.get((u, v), traffic.get((v, u), 1)))
+                    start_idx = int(i * pts_per_edge)
+                    end_idx = min(int((i + 1) * pts_per_edge) + 1, len(real_route))
+                    seg_pts = real_route[start_idx:end_idx]
+                    if len(seg_pts) >= 2:
+                        segments.append({
+                            "from_node": int(u),
+                            "to_node": int(v),
+                            "coords": seg_pts,
+                            "congestion": c
+                        })
+
         # ================= RESPONSE =================
         return jsonify({
             "source_node": src_node,
@@ -248,10 +296,13 @@ def route():
             "rerouted": rerouted,
             "candidate_edges_count": len(candidate_path) - 1,
             "targeted_polled_count": len(traffic),
+            "total_city_edges": len(G.edges),
             "weather": weather,
             "path": [int(n) for n in path],
             "candidate_path": [int(n) for n in candidate_path],
             "route": real_route,
+            "segments": segments,
+            "edge_congestion": edge_congestion,
             "coords": {
                 str(node): [float(G.nodes[node]["y"]), float(G.nodes[node]["x"])]
                 for node in path

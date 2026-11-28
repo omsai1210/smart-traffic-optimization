@@ -26,3 +26,5 @@ cache/
 data/*.graphml
 !data/*.graphml.gz
 
+
+tests/screenshots/
